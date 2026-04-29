@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ client.client1_first_name }} {{ client.client1_last_name }} — Windbrook Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Edit Client</h1>
+  <a href="/" class="btn btn-ghost">← Back to Clients</a>
+</div>
+
+<form method="POST" action="/clients/{{ client.id }}/edit" id="edit-client-form">
+
+  <!-- Section 1: Client 1 -->
+  <div class="form-section">
+    <h2>Client 1 Information</h2>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="c1_first">First Name <span class="required">*</span></label>
+        <input type="text" id="c1_first" name="client1_first_name" required value="{{ client.client1_first_name }}" />
+      </div>
+      <div class="form-field">
+        <label for="c1_last">Last Name <span class="required">*</span></label>
+        <input type="text" id="c1_last" name="client1_last_name" required value="{{ client.client1_last_name }}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="c1_dob">Date of Birth</label>
+        <input type="date" id="c1_dob" name="client1_dob" value="{{ client.client1_dob or '' }}" />
+      </div>
+      <div class="form-field">
+        <label for="c1_ssn">Last 4 of SSN</label>
+        <input type="text" id="c1_ssn" name="client1_ssn_last4" maxlength="4" value="{{ client.client1_ssn_last4 or '' }}" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Client 2 (optional) -->
+  <div class="form-section">
+    <h2>Client 2 / Spouse <span class="optional-label">(Optional)</span></h2>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="c2_first">First Name</label>
+        <input type="text" id="c2_first" name="client2_first_name" value="{{ client.client2_first_name or '' }}" />
+      </div>
+      <div class="form-field">
+        <label for="c2_last">Last Name</label>
+        <input type="text" id="c2_last" name="client2_last_name" value="{{ client.client2_last_name or '' }}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="c2_dob">Date of Birth</label>
+        <input type="date" id="c2_dob" name="client2_dob" value="{{ client.client2_dob or '' }}" />
+      </div>
+      <div class="form-field">
+        <label for="c2_ssn">Last 4 of SSN</label>
+        <input type="text" id="c2_ssn" name="client2_ssn_last4" maxlength="4" value="{{ client.client2_ssn_last4 or '' }}" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Cash Flow -->
+  <div class="form-section">
+    <h2>Monthly Cash Flow</h2>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="inflow">Monthly Inflow (after-tax) <span class="required">*</span></label>
+        <input type="number" id="inflow" name="monthly_inflow" required value="{{ client.monthly_inflow }}" min="0" step="1" />
+      </div>
+      <div class="form-field">
+        <label for="outflow">Monthly Outflow (expenses) <span class="required">*</span></label>
+        <input type="number" id="outflow" name="monthly_outflow" required value="{{ client.monthly_outflow }}" min="0" step="1" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="deductibles">Insurance Deductibles Total</label>
+        <input type="number" id="deductibles" name="insurance_deductibles" value="{{ client.insurance_deductibles }}" min="0" step="1" />
+      </div>
+      <div class="form-field"></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg" id="update-client-btn">Update Client</button>
+  </div>
+</form>
+
+<!-- Existing Accounts -->
+<div class="form-section" style="margin-top: 2rem;">
+  <h2>Accounts</h2>
+  {% if accounts %}
+    <div class="accounts-table-wrap">
+      <table class="accounts-table">
+        <thead>
+          <tr>
+            <th>Owner</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Last Four</th>
+            <th>Interest Rate</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for acct in accounts %}
+            <tr>
+              <td><span class="badge badge-{{ 'blue' if acct.owner == 'client1' else ('green' if acct.owner == 'client2' else 'gray') }}">{{ acct.owner }}</span></td>
+              <td>{{ acct.category }}</td>
+              <td>{{ acct.account_type }}</td>
+              <td>{{ acct.last_four or '—' }}</td>
+              <td>{{ (acct.interest_rate | string + '%') if acct.interest_rate else '—' }}</td>
+              <td>
+                <form method="POST" action="/clients/{{ client.id }}/accounts/{{ acct.id }}/delete" style="display:inline;" onsubmit="return confirm('Delete this account?')">
+                  <button type="submit" class="btn btn-danger btn-sm" id="del-acct-{{ acct.id }}">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No accounts yet.</p>
+  {% endif %}
+
+  <!-- Add Account inline form -->
+  <div class="add-account-inline">
+    <h3>Add Account</h3>
+    <form method="POST" action="/clients/{{ client.id }}/accounts/add" id="add-acct-form">
+      <div class="form-row acct-add-row">
+        <div class="form-field">
+          <label>Owner</label>
+          <select name="owner" id="add-owner">
+            <option value="client1">Client 1</option>
+            <option value="client2">Client 2</option>
+            <option value="joint">Joint</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select name="category" id="add-category" onchange="toggleAddFields()">
+            <option value="retirement">Retirement</option>
+            <option value="non_retirement">Non-Retirement</option>
+            <option value="trust">Trust</option>
+            <option value="liability">Liability</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Account Type</label>
+          <input type="text" name="account_type" id="add-type" placeholder="e.g. Roth IRA" required />
+        </div>
+        <div class="form-field">
+          <label>Last Four</label>
+          <input type="text" name="last_four" id="add-last4" maxlength="4" placeholder="4321" />
+        </div>
+      </div>
+      <div class="form-row acct-add-row">
+        <div class="form-field" id="add-rate-field" style="display:none;">
+          <label>Interest Rate %</label>
+          <input type="number" name="interest_rate" id="add-rate" step="0.01" placeholder="3.875" />
+        </div>
+        <div class="form-field" id="add-addr-field" style="display:none;">
+          <label>Property Address</label>
+          <input type="text" name="property_address" id="add-addr" placeholder="123 Main St..." />
+        </div>
+        <div class="form-field">
+          <label>&nbsp;</label>
+          <button type="submit" class="btn btn-primary" id="submit-add-acct">+ Add Account</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Client -->
+<div class="danger-zone">
+  <h3>Danger Zone</h3>
+  <p>Permanently delete this client and all their reports.</p>
+  <form method="POST" action="/clients/{{ client.id }}/delete" onsubmit="return confirm('Delete {{ client.client1_first_name }} {{ client.client1_last_name }}? This cannot be undone.')">
+    <button type="submit" class="btn btn-danger" id="delete-client-btn">Delete Client</button>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAddFields() {
+  const cat = document.getElementById('add-category').value;
+  document.getElementById('add-rate-field').style.display = (cat === 'liability') ? 'flex' : 'none';
+  document.getElementById('add-addr-field').style.display = (cat === 'trust') ? 'flex' : 'none';
+}
+</script>
+{% endblock %}

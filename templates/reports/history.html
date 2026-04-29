@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Report History — {{ client.client1_first_name }} {{ client.client1_last_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Report History</h1>
+  <div class="page-header-actions">
+    <a href="/clients/{{ client.id }}/reports/new" class="btn btn-primary">+ New Report</a>
+    <a href="/" class="btn btn-ghost">← Clients</a>
+  </div>
+</div>
+
+<p class="client-subtitle">
+  {% if client.client2_first_name %}
+    {{ client.client1_first_name }} &amp; {{ client.client2_first_name }} {{ client.client1_last_name }}
+  {% else %}
+    {{ client.client1_first_name }} {{ client.client1_last_name }}
+  {% endif %}
+</p>
+
+{% if not reports %}
+  <div class="empty-state">
+    <div class="empty-icon">📄</div>
+    <h2>No reports yet</h2>
+    <p>Generate the first quarterly report for this client.</p>
+    <a href="/clients/{{ client.id }}/reports/new" class="btn btn-primary btn-lg">Generate Report</a>
+  </div>
+{% else %}
+  <div class="reports-list">
+    {% for r in reports %}
+      <div class="report-card">
+        <div class="report-card-header">
+          <span class="report-quarter">{{ r.quarter }}</span>
+          <span class="report-date text-muted">{{ r.report_date }}</span>
+        </div>
+        <div class="report-card-stats">
+          <div class="stat-item">
+            <span class="stat-label">Inflow</span>
+            <span class="stat-val inflow">${{ '{:,.0f}'.format(r.inflow) }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Outflow</span>
+            <span class="stat-val outflow">${{ '{:,.0f}'.format(r.outflow) }}</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Net Worth</span>
+            <span class="stat-val net-worth">${{ '{:,.0f}'.format(r.grand_total_net_worth) }}</span>
+          </div>
+        </div>
+        <div class="report-card-actions">
+          <a href="/clients/{{ client.id }}/reports/{{ r.id }}" class="btn btn-ghost btn-sm">View</a>
+          <a href="/reports/{{ r.id }}/download/sacs" class="btn btn-ghost btn-sm">SACS PDF</a>
+          <a href="/reports/{{ r.id }}/download/tcc" class="btn btn-ghost btn-sm">TCC PDF</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% block title %}Generate Report — {{ client.client1_first_name }} {{ client.client1_last_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Generate Quarterly Report</h1>
+  <a href="/" class="btn btn-ghost">← Back</a>
+</div>
+
+{% if client.client2_first_name %}
+  <p class="client-subtitle">{{ client.client1_first_name }} &amp; {{ client.client2_first_name }} {{ client.client1_last_name }}</p>
+{% else %}
+  <p class="client-subtitle">{{ client.client1_first_name }} {{ client.client1_last_name }}</p>
+{% endif %}
+
+<!-- Hidden inflow/outflow for JS -->
+<span id="inflow-val" data-value="{{ client.monthly_inflow }}" style="display:none;"></span>
+<span id="outflow-val" data-value="{{ client.monthly_outflow }}" style="display:none;"></span>
+
+<form method="POST" action="/clients/{{ client.id }}/reports/generate" id="report-form">
+
+  <!-- Section 1: Report Details -->
+  <div class="form-section">
+    <h2>Report Details</h2>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="quarter">Quarter <span class="required">*</span></label>
+        <input type="text" id="quarter" name="quarter" required placeholder="Q2 2025" />
+      </div>
+      <div class="form-field">
+        <label for="report_date">Report Date <span class="required">*</span></label>
+        <input type="date" id="report_date" name="report_date" required value="{{ today }}" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: SACS Data -->
+  <div class="form-section">
+    <h2>SACS — Cash Flow</h2>
+    <div class="form-row">
+      <div class="form-field readonly">
+        <label>Monthly Inflow (from profile)</label>
+        <input type="text" value="${{ '{:,.0f}'.format(client.monthly_inflow) }}" readonly />
+      </div>
+      <div class="form-field readonly">
+        <label>Monthly Outflow (from profile)</label>
+        <input type="text" value="${{ '{:,.0f}'.format(client.monthly_outflow) }}" readonly />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="insurance_deductibles">Insurance Deductibles Total</label>
+        <input type="number" id="insurance_deductibles" name="insurance_deductibles"
+               value="{{ client.insurance_deductibles }}" min="0" step="1"
+               placeholder="{{ client.insurance_deductibles }}" />
+      </div>
+      <div class="form-field">
+        <label for="private_reserve_balance">Private Reserve Balance <span class="required">*</span></label>
+        <input type="number" id="private_reserve_balance" name="private_reserve_balance"
+               class="balance-required" min="0" step="1"
+               placeholder="{{ last_balances.get('private_reserve_balance', '') or 'Enter current balance' }}" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="schwab_balance">Investment Account (Schwab) Balance <span class="required">*</span></label>
+        <input type="number" id="schwab_balance" name="schwab_balance"
+               class="balance-required" min="0" step="1"
+               placeholder="{{ last_balances.get('schwab_balance', '') or 'Enter current balance' }}" />
+      </div>
+      <div class="form-field"></div>
+    </div>
+
+    <!-- SACS Live Preview -->
+    <div class="calc-preview">
+      <div class="calc-preview-item">
+        <span class="calc-label">Monthly Excess</span>
+        <span class="calc-val" id="excess-display">$0</span>
+      </div>
+      <div class="calc-divider">→</div>
+      <div class="calc-preview-item">
+        <span class="calc-label">Private Reserve Target</span>
+        <span class="calc-val" id="pr-target-display">$0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: TCC Account Balances -->
+  <div class="form-section">
+    <h2>TCC — Account Balances</h2>
+    <p class="section-desc">Enter current balances for each account. Values from last quarter are pre-filled where available.</p>
+
+    {% set retirement_accounts = accounts | selectattr('category', 'equalto', 'retirement') | list %}
+    {% set non_ret_accounts = accounts | selectattr('category', 'equalto', 'non_retirement') | list %}
+    {% set trust_accounts = accounts | selectattr('category', 'equalto', 'trust') | list %}
+    {% set liability_accounts = accounts | selectattr('category', 'equalto', 'liability') | list %}
+
+    {% if retirement_accounts %}
+    <h3>Retirement Accounts</h3>
+    <div class="account-entry-list">
+      {% for acct in retirement_accounts %}
+        {% set last = last_balances.get(acct.id | string, {}) %}
+        <div class="account-entry-row">
+          <div class="acct-info">
+            <span class="acct-type-label">{{ acct.account_type }}{% if acct.last_four %} ···{{ acct.last_four }}{% endif %}</span>
+            <span class="acct-owner badge badge-{{ 'blue' if acct.owner == 'client1' else ('green' if acct.owner == 'client2' else 'gray') }}">{{ acct.owner }}</span>
+          </div>
+          <div class="acct-balance-inputs">
+            <div class="form-field">
+              <label>Balance</label>
+              <input type="number" name="balance_{{ acct.id }}" id="balance_{{ acct.id }}"
+                     class="balance-required" min="0" step="1" required
+                     data-category="{{ acct.category }}" data-owner="{{ acct.owner }}"
+                     value="{{ last.get('balance', '') }}"
+                     placeholder="{{ last.get('balance', 'Enter balance') }}" />
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if non_ret_accounts %}
+    <h3>Non-Retirement Accounts</h3>
+    <div class="account-entry-list">
+      {% for acct in non_ret_accounts %}
+        {% set last = last_balances.get(acct.id | string, {}) %}
+        <div class="account-entry-row">
+          <div class="acct-info">
+            <span class="acct-type-label">{{ acct.account_type }}{% if acct.last_four %} ···{{ acct.last_four }}{% endif %}</span>
+            <span class="acct-owner badge badge-{{ 'blue' if acct.owner == 'client1' else ('green' if acct.owner == 'client2' else 'gray') }}">{{ acct.owner }}</span>
+          </div>
+          <div class="acct-balance-inputs">
+            <div class="form-field">
+              <label>Balance</label>
+              <input type="number" name="balance_{{ acct.id }}" id="balance_{{ acct.id }}"
+                     class="balance-required" min="0" step="1" required
+                     data-category="{{ acct.category }}" data-owner="{{ acct.owner }}"
+                     value="{{ last.get('balance', '') }}"
+                     placeholder="{{ last.get('balance', 'Enter balance') }}" />
+            </div>
+            <div class="form-field">
+              <label>Cash Balance <span class="optional-label">(opt)</span></label>
+              <input type="number" name="cash_balance_{{ acct.id }}" id="cash_balance_{{ acct.id }}"
+                     min="0" step="1"
+                     value="{{ last.get('cash_balance', '') }}"
+                     placeholder="{{ last.get('cash_balance', '') or 'Optional' }}" />
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if trust_accounts %}
+    <h3>Trust / Real Estate</h3>
+    <div class="account-entry-list">
+      {% for acct in trust_accounts %}
+        {% set last = last_balances.get(acct.id | string, {}) %}
+        <div class="account-entry-row">
+          <div class="acct-info">
+            <span class="acct-type-label">{{ acct.account_type }}</span>
+            {% if acct.property_address %}<span class="acct-addr">{{ acct.property_address }}</span>{% endif %}
+          </div>
+          <div class="acct-balance-inputs">
+            <div class="form-field">
+              <label>Property / Trust Value</label>
+              <input type="number" name="balance_{{ acct.id }}" id="balance_{{ acct.id }}"
+                     class="balance-required" min="0" step="1" required
+                     data-category="{{ acct.category }}" data-owner="{{ acct.owner }}"
+                     value="{{ last.get('balance', '') }}"
+                     placeholder="{{ last.get('balance', 'Enter value') }}" />
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if liability_accounts %}
+    <h3>Liabilities</h3>
+    <div class="account-entry-list">
+      {% for acct in liability_accounts %}
+        {% set last = last_balances.get(acct.id | string, {}) %}
+        <div class="account-entry-row">
+          <div class="acct-info">
+            <span class="acct-type-label">{{ acct.account_type }}{% if acct.last_four %} ···{{ acct.last_four }}{% endif %}</span>
+            {% if acct.interest_rate %}<span class="acct-rate">{{ acct.interest_rate }}% APR</span>{% endif %}
+          </div>
+          <div class="acct-balance-inputs">
+            <div class="form-field">
+              <label>Balance Owed</label>
+              <input type="number" name="balance_{{ acct.id }}" id="balance_{{ acct.id }}"
+                     class="balance-required" min="0" step="1" required
+                     data-category="{{ acct.category }}" data-owner="{{ acct.owner }}"
+                     value="{{ last.get('balance', '') }}"
+                     placeholder="{{ last.get('balance', 'Enter balance') }}" />
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not accounts %}
+      <div class="empty-state-inline">
+        <p>No accounts set up yet. <a href="/clients/{{ client.id }}/edit">Add accounts</a> first.</p>
+      </div>
+    {% endif %}
+
+    <!-- TCC Live Totals -->
+    <div class="tcc-totals-preview">
+      <div class="tcc-totals-title">Live Totals Preview</div>
+      <div class="tcc-total-row">
+        <span>Client 1 Retirement</span>
+        <span id="c1ret-display" class="tcc-val">$0</span>
+      </div>
+      <div class="tcc-total-row">
+        <span>Client 2 Retirement</span>
+        <span id="c2ret-display" class="tcc-val">$0</span>
+      </div>
+      <div class="tcc-total-row">
+        <span>Non-Retirement</span>
+        <span id="nonret-display" class="tcc-val">$0</span>
+      </div>
+      <div class="tcc-total-row">
+        <span>Trust</span>
+        <span id="trust-display" class="tcc-val">$0</span>
+      </div>
+      <div class="tcc-total-row tcc-total-grand">
+        <span>Total Net Worth</span>
+        <span id="grand-display" class="tcc-val">$0</span>
+      </div>
+      <div class="tcc-total-row tcc-liabilities">
+        <span>Liabilities (shown separately)</span>
+        <span id="liab-display" class="tcc-val">$0</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="form-error-msg" class="flash flash-error" style="display:none;"></div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg" id="generate-btn">Generate PDFs →</button>
+    <a href="/" class="btn btn-ghost btn-lg">Cancel</a>
+  </div>
+
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/data-entry.js"></script>
+{% endblock %}

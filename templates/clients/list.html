@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Clients — Windbrook Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Clients</h1>
+  <a href="/clients/new" class="btn btn-primary" id="add-client-btn">+ Add Client</a>
+</div>
+
+{% if not clients %}
+  <div class="empty-state">
+    <div class="empty-icon">👤</div>
+    <h2>No clients yet</h2>
+    <p>Add your first client to get started generating reports.</p>
+    <a href="/clients/new" class="btn btn-primary btn-lg">Add Your First Client</a>
+  </div>
+{% else %}
+  <div class="client-grid">
+    {% for client in clients %}
+      <div class="client-card">
+        <div class="client-card-header">
+          <div class="client-card-name">
+            {% if client.client2_first_name %}
+              {{ client.client1_first_name }} &amp; {{ client.client2_first_name }} {{ client.client1_last_name }}
+            {% else %}
+              {{ client.client1_first_name }} {{ client.client1_last_name }}
+            {% endif %}
+          </div>
+          <div class="client-card-meta">
+            {% if client.last_report_date %}
+              <span class="badge badge-blue">Last report: {{ client.last_report_date }}</span>
+            {% else %}
+              <span class="badge badge-gray">No reports yet</span>
+            {% endif %}
+            <span class="report-count">{{ client.report_count }} report{{ 's' if client.report_count != 1 else '' }}</span>
+          </div>
+        </div>
+        <div class="client-card-cashflow">
+          <span class="cf-item cf-inflow">↑ ${{ '{:,.0f}'.format(client.monthly_inflow) }}/mo inflow</span>
+          <span class="cf-item cf-outflow">↓ ${{ '{:,.0f}'.format(client.monthly_outflow) }}/mo outflow</span>
+        </div>
+        <div class="client-card-actions">
+          <a href="/clients/{{ client.id }}/reports/new" class="btn btn-primary btn-sm" id="gen-report-{{ client.id }}">Generate Report</a>
+          <a href="/clients/{{ client.id }}/edit" class="btn btn-ghost btn-sm" id="edit-client-{{ client.id }}">Edit Profile</a>
+          <a href="/clients/{{ client.id }}/reports" class="btn btn-ghost btn-sm" id="history-{{ client.id }}">History</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

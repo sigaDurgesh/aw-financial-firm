@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Report Generated — Windbrook Portal{% endblock %}
+
+{% block content %}
+<div class="preview-page">
+  <div class="success-banner">
+    <div class="success-icon">✓</div>
+    <h1>Reports Generated</h1>
+    {% if client.client2_first_name %}
+    <p class="preview-subtitle">{{ client.client1_first_name }} &amp; {{ client.client2_first_name }} {{
+      client.client1_last_name }} &middot; {{ report.quarter }}</p>
+    {% else %}
+    <p class="preview-subtitle">{{ client.client1_first_name }} {{ client.client1_last_name }} &middot; {{
+      report.quarter }}</p>
+    {% endif %}
+    <p class="preview-date">Report Date: {{ report.report_date }}</p>
+  </div>
+
+  <div class="preview-summary">
+    <h2>Summary</h2>
+
+    <div class="summary-group">
+      <div class="summary-row">
+        <span class="summary-label">Monthly Inflow</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.inflow) }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Monthly Outflow</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.outflow) }}</span>
+      </div>
+      <div class="summary-row excess-row">
+        <span class="summary-label">Monthly Excess</span>
+        <span class="summary-val excess-val">${{ '{:,.0f}'.format(report.excess) }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Private Reserve Balance</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.private_reserve_balance) }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Private Reserve Target</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.private_reserve_target) }}</span>
+      </div>
+    </div>
+
+    <div class="summary-divider"></div>
+
+    <div class="summary-group">
+      <div class="summary-row">
+        <span class="summary-label">Client 1 Retirement</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.total_client1_retirement) }}</span>
+      </div>
+      {% if report.total_client2_retirement %}
+      <div class="summary-row">
+        <span class="summary-label">Client 2 Retirement</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.total_client2_retirement) }}</span>
+      </div>
+      {% endif %}
+      <div class="summary-row">
+        <span class="summary-label">Non-Retirement</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.total_non_retirement) }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Trust</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.total_trust) }}</span>
+      </div>
+      <div class="summary-row grand">
+        <span class="summary-label">Total Net Worth</span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.grand_total_net_worth) }}</span>
+      </div>
+      <div class="summary-row liabilities-row">
+        <span class="summary-label">Liabilities <em>(Separate — not deducted)</em></span>
+        <span class="summary-val">${{ '{:,.0f}'.format(report.total_liabilities) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="download-buttons">
+    <a href="/reports/{{ report.id }}/download/sacs" class="btn btn-primary btn-lg download-btn" id="download-sacs">
+      ↓ Download SACS PDF
+    </a>
+    <a href="/reports/{{ report.id }}/download/tcc" class="btn btn-primary btn-lg download-btn" id="download-tcc">
+      ↓ Download TCC PDF
+    </a>
+  </div>
+
+  <div class="preview-nav">
+    <a href="/" class="btn btn-ghost">← Back to Clients</a>
+    <a href="/clients/{{ client.id }}/reports" class="btn btn-ghost">View All Reports for This Client</a>
+  </div>
+</div>
+{% endblock %}
