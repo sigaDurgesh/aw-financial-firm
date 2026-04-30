@@ -28,21 +28,37 @@
           </div>
           <div class="client-card-meta">
             {% if client.last_report_date %}
-              <span class="badge badge-blue">Last report: {{ client.last_report_date }}</span>
+              <span class="badge badge-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                {{ client.last_report_date }}
+              </span>
             {% else %}
-              <span class="badge badge-gray">No reports yet</span>
+              <span class="badge badge-gray">No reports</span>
             {% endif %}
-            <span class="report-count">{{ client.report_count }} report{{ 's' if client.report_count != 1 else '' }}</span>
+            <span class="report-count">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              {{ client.report_count }}
+            </span>
           </div>
         </div>
         <div class="client-card-cashflow">
-          <span class="cf-item cf-inflow">↑ ${{ '{:,.0f}'.format(client.monthly_inflow) }}/mo inflow</span>
-          <span class="cf-item cf-outflow">↓ ${{ '{:,.0f}'.format(client.monthly_outflow) }}/mo outflow</span>
+          <span class="cf-item cf-inflow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+            ${{ '{:,.0f}'.format(client.monthly_inflow) }}
+          </span>
+          <span class="cf-item cf-outflow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            ${{ '{:,.0f}'.format(client.monthly_outflow) }}
+          </span>
         </div>
         <div class="client-card-actions">
           <a href="/clients/{{ client.id }}/reports/new" class="btn btn-primary btn-sm" id="gen-report-{{ client.id }}">Generate Report</a>
-          <a href="/clients/{{ client.id }}/edit" class="btn btn-ghost btn-sm" id="edit-client-{{ client.id }}">Edit Profile</a>
-          <a href="/clients/{{ client.id }}/reports" class="btn btn-ghost btn-sm" id="history-{{ client.id }}">History</a>
+          <a href="/clients/{{ client.id }}/edit" class="btn btn-ghost btn-sm" id="edit-client-{{ client.id }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </a>
+          <a href="/clients/{{ client.id }}/reports" class="btn btn-ghost btn-sm" id="history-{{ client.id }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </a>
         </div>
       </div>
     {% endfor %}

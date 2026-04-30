@@ -4,7 +4,9 @@
 {% block content %}
 <div class="preview-page">
   <div class="success-banner">
-    <div class="success-icon">✓</div>
+    <div class="success-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
     <h1>Reports Generated</h1>
     {% if client.client2_first_name %}
     <p class="preview-subtitle">{{ client.client1_first_name }} &amp; {{ client.client2_first_name }} {{
@@ -17,7 +19,7 @@
   </div>
 
   <div class="preview-summary">
-    <h2>Summary</h2>
+    <h2>Financial Summary</h2>
 
     <div class="summary-group">
       <div class="summary-row">
@@ -32,43 +34,16 @@
         <span class="summary-label">Monthly Excess</span>
         <span class="summary-val excess-val">${{ '{:,.0f}'.format(report.excess) }}</span>
       </div>
-      <div class="summary-row">
-        <span class="summary-label">Private Reserve Balance</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.private_reserve_balance) }}</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-label">Private Reserve Target</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.private_reserve_target) }}</span>
-      </div>
     </div>
 
-    <div class="summary-divider"></div>
+    <div class="summary-row grand">
+      <span class="summary-label">Total Net Worth</span>
+      <span class="summary-val">${{ '{:,.0f}'.format(report.grand_total_net_worth) }}</span>
+    </div>
 
     <div class="summary-group">
-      <div class="summary-row">
-        <span class="summary-label">Client 1 Retirement</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.total_client1_retirement) }}</span>
-      </div>
-      {% if report.total_client2_retirement %}
-      <div class="summary-row">
-        <span class="summary-label">Client 2 Retirement</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.total_client2_retirement) }}</span>
-      </div>
-      {% endif %}
-      <div class="summary-row">
-        <span class="summary-label">Non-Retirement</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.total_non_retirement) }}</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-label">Trust</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.total_trust) }}</span>
-      </div>
-      <div class="summary-row grand">
-        <span class="summary-label">Total Net Worth</span>
-        <span class="summary-val">${{ '{:,.0f}'.format(report.grand_total_net_worth) }}</span>
-      </div>
       <div class="summary-row liabilities-row">
-        <span class="summary-label">Liabilities <em>(Separate — not deducted)</em></span>
+        <span class="summary-label">Total Liabilities <em>(Separate)</em></span>
         <span class="summary-val">${{ '{:,.0f}'.format(report.total_liabilities) }}</span>
       </div>
     </div>
@@ -76,10 +51,12 @@
 
   <div class="download-buttons">
     <a href="/reports/{{ report.id }}/download/sacs" class="btn btn-primary btn-lg download-btn" id="download-sacs">
-      ↓ Download SACS PDF
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Download SACS PDF
     </a>
     <a href="/reports/{{ report.id }}/download/tcc" class="btn btn-primary btn-lg download-btn" id="download-tcc">
-      ↓ Download TCC PDF
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Download TCC PDF
     </a>
   </div>
 
